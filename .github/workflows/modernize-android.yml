@@ -1,0 +1,15 @@
+name: Modernize Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [modernize]
+
+jobs:
+  android:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: "modernize-1.5.5"
+      publish-update-metadata: false
