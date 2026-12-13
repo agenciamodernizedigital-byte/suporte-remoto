@@ -44,7 +44,7 @@ jobs:
             }
           - {
               target: aarch64-apple-darwin,
-              os: macos-15,
+              os: macos-14,
               extra-build-args: "--screencapturekit",
               arch: aarch64,
               vcpkg-triplet: arm64-osx,
@@ -65,7 +65,15 @@ jobs:
 
       - name: Install build runtime
         run: |
-          brew install llvm create-dmg
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          if [ "${{ matrix.job.arch }}" = "aarch64" ]; then
+            brew install llvm create-dmg
+          else
+            # Homebrew no longer has Intel bottles: llvm would build from source for hours.
+            # bindgen uses Xcode's libclang instead.
+            brew install create-dmg
+            clang --version
+          fi
           if command -v pkg-config &>/dev/null; then
               echo "pkg-config is already installed"
           else
